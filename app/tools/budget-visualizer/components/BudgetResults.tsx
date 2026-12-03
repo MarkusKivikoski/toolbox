@@ -9,6 +9,7 @@ import {
 } from "@/lib/budget";
 import { parseAmount } from "@/lib/utils";
 import { COPY, TONE } from "../copy";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 import type { SpendingActions } from "../hooks/useSpendingActions";
 import BudgetDoughnut from "./BudgetDoughnut";
 import BudgetLegend from "./BudgetLegend";
@@ -42,6 +43,7 @@ export default function BudgetResults({
   onClearPaid,
 }: Props) {
   const copy = COPY[mode];
+  const { formatEur } = useMoneyFormat();
   const { remaining, allocated, paid, unpaid, overBudget, slices, income } = summary;
   const perMonth = parseAmount(savings.perMonth);
   const monthsUntil = Math.max(0, Math.floor(parseAmount(savings.monthsUntilTrip)));
@@ -52,6 +54,7 @@ export default function BudgetResults({
     overBudget,
     remaining,
     savingsEnabled: savings.enabled,
+    formatAmount: formatEur,
   });
 
   return (

@@ -14,6 +14,7 @@ import {
   sourceMonthFor,
   copyMonthPlan,
   carryLeftoverIntoSavings,
+  rolloverOffer,
   REMAINDER_ID,
   type BudgetRow,
   type BudgetState,
@@ -164,6 +165,19 @@ describe("computeStatusPill", () => {
     });
     expect(pill.tone).toBe("zinc");
     expect(pill.text).toMatch(/matkan hinta/i);
+  });
+
+  it("writes amounts with the given formatter instead of whole euros", () => {
+    const pill = computeStatusPill({
+      mode: "salary",
+      allocated: 800,
+      income: 1000,
+      overBudget: false,
+      remaining: 200,
+      savingsEnabled: true,
+      formatAmount: () => "••••",
+    });
+    expect(pill.text).toBe("•••• menee säästöön");
   });
 });
 
@@ -353,5 +367,40 @@ describe("months", () => {
     const disabled = { ...enabled, enabled: false };
     const under = { incomes: [row("Salary", "2000")], sections: [] };
     expect(carryLeftoverIntoSavings(disabled, under)).toBe(disabled);
+  });
+
+  describe("rolloverOffer", () => {
+    const savings = { ...blankPlan("salary").savings, enabled: true, balance: "100" };
+    const underBudget = { incomes: [row("Salary", "2000")], sections: [row("Rent", "1500")] };
+    const stateWith = (months: BudgetState["months"], overrides: Partial<BudgetState> = {}) => ({
+      ...baseState,
+      salarySavings: savings,
+      months,
+      ...overrides,
+    });
+
+    it("offers the earlier month's leftover when starting a later month", () => {
+      const state = stateWith({ "2026-12": underBudget });
+      expect(rolloverOffer(state, "2027-01")).toEqual({ fromMonth: "2026-12", amount: 500 });
+    });
+
+    it("offers nothing when starting an earlier month", () => {
+      const state = stateWith({ "2026-12": underBudget });
+      expect(rolloverOffer(state, "2026-01")).toBeNull();
+    });
+
+    it("offers nothing when the earlier month is over budget or savings are off", () => {
+      const over = { incomes: [row("Salary", "1000")], sections: [row("Rent", "1500")] };
+      expect(rolloverOffer(stateWith({ "2026-12": over }), "2027-01")).toBeNull();
+      const disabled = stateWith(
+        { "2026-12": underBudget },
+        { salarySavings: { ...savings, enabled: false } },
+      );
+      expect(rolloverOffer(disabled, "2027-01")).toBeNull();
+    });
+
+    it("offers nothing when no month has been started", () => {
+      expect(rolloverOffer(stateWith({}), "2027-01")).toBeNull();
+    });
   });
 });

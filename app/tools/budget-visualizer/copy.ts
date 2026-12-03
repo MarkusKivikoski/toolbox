@@ -123,6 +123,14 @@ export const MONTH_COPY = {
   loadExample: "Kokeile esimerkkibudjetilla",
   startBlank: "Aloita tyhjästä",
   sharedSavingsHint: "Säästöt ovat yhteiset kaikille kuukausille.",
+  rolloverLabel: (amount: string, monthLabel: string) =>
+    `Lisää ${amount} säästöihin (jäljellä kuukaudelta ${monthLabel})`,
+  rolloverOngoingHint: "Kuukausi on vielä kesken, joten summaa ei lisätä oletuksena.",
+} as const;
+
+/** Wording for the privacy-mode toggle that hides money amounts. */
+export const PRIVACY_COPY = {
+  toggle: "Piilota summat",
 } as const;
 
 /** Wording for the per-section spending log shown under each legend row. */

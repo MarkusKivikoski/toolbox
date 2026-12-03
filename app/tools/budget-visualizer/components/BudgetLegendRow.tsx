@@ -1,8 +1,9 @@
 import { useId, useState } from "react";
 import type { BudgetSlice } from "@/lib/budget";
-import { formatEur, formatPercent } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 import { PAID_COPY, SPENDING_COPY } from "../copy";
 import { PERCENT_LOCALE } from "../constants";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 import type { SpendingActions } from "../hooks/useSpendingActions";
 import SpendingMeter from "./SpendingMeter";
 import SpendingPanel from "./SpendingPanel";
@@ -26,6 +27,7 @@ export default function BudgetLegendRow({
   onActiveChange,
   onTogglePaid,
 }: Props) {
+  const { formatEur } = useMoneyFormat();
   const [isOpen, setIsOpen] = useState(false);
   const panelId = useId();
 

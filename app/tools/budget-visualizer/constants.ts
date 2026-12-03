@@ -18,6 +18,12 @@ export const DATE_LOCALE = "fi";
 /** Finnish unit labels for `formatDuration` ("3 v 4 kk"). */
 export const FINNISH_DURATION_UNITS = { year: "v", month: "kk" } as const;
 
+/** Shown in place of a formatted euro figure while privacy mode is on. */
+export const MASKED_AMOUNT = "•••• €";
+
+/** Shown inside an amount input (which already has a "€" prefix) while privacy mode is on. */
+export const MASKED_INPUT_VALUE = "••••";
+
 /** Stand-in plan for a month that hasn't been started, so hooks always get a plan. */
 export const EMPTY_PLAN: PlanData = {
   incomes: [],

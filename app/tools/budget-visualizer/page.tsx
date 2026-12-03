@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import BudgetVisualizer from "./BudgetVisualizer";
+import PrivacyProvider from "./components/PrivacyProvider";
 
 export const metadata: Metadata = {
   title: "Budjettinäkymä",
@@ -33,7 +34,9 @@ export default function BudgetVisualizerPage() {
         </p>
       </header>
 
-      <BudgetVisualizer />
+      <PrivacyProvider>
+        <BudgetVisualizer />
+      </PrivacyProvider>
     </div>
   );
 }

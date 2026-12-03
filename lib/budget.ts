@@ -439,6 +439,12 @@ export function sourceMonthFor(keys: MonthKey[], month: MonthKey): MonthKey | nu
   return sorted[0] ?? null;
 }
 
+/** What a month has left after its sections; 0 when it's balanced or over budget. */
+export function monthLeftover(plan: MonthPlan): number {
+  const { remaining } = computeBudget(plan.incomes, plan.sections);
+  return remaining > BUDGET_EPSILON_EUR ? remaining : 0;
+}
+
 /**
  * Roll a finished month's leftover into the shared savings balance. A month
  * that ended over budget adds nothing; disabled savings are left untouched.
@@ -448,10 +454,31 @@ export function carryLeftoverIntoSavings(
   finishedMonth: MonthPlan,
 ): SavingsState {
   if (!savings.enabled) return savings;
-  const { remaining } = computeBudget(finishedMonth.incomes, finishedMonth.sections);
-  if (remaining <= BUDGET_EPSILON_EUR) return savings;
-  const cents = Math.round((parseAmount(savings.balance) + remaining) * 100);
+  const leftover = monthLeftover(finishedMonth);
+  if (leftover === 0) return savings;
+  const cents = Math.round((parseAmount(savings.balance) + leftover) * 100);
   return { ...savings, balance: String(cents / 100) };
+}
+
+/** A leftover that starting `month` could add to the savings. */
+export type RolloverOffer = {
+  /** The earlier month the leftover comes from. */
+  fromMonth: MonthKey;
+  amount: number;
+};
+
+/**
+ * The leftover starting `month` could roll into the savings, or `null` when
+ * there's nothing to offer: savings are off, no earlier month exists, or the
+ * earlier month has nothing left. Offered rather than applied, because that
+ * month may still be running and the savings balance is shared by every month.
+ */
+export function rolloverOffer(state: BudgetState, month: MonthKey): RolloverOffer | null {
+  if (!state.salarySavings.enabled) return null;
+  const fromMonth = sourceMonthFor(Object.keys(state.months), month);
+  if (fromMonth === null || fromMonth > month) return null;
+  const amount = monthLeftover(state.months[fromMonth]);
+  return amount === 0 ? null : { fromMonth, amount };
 }
 
 /**
@@ -525,30 +552,40 @@ export function computeStatusPill(args: {
   overBudget: boolean;
   remaining: number;
   savingsEnabled: boolean;
+  /** How euro figures are written into the text; defaults to whole euros. */
+  formatAmount?: (value: number) => string;
 }): StatusPill {
-  const { mode, allocated, income, overBudget, remaining, savingsEnabled } = args;
+  const {
+    mode,
+    allocated,
+    income,
+    overBudget,
+    remaining,
+    savingsEnabled,
+    formatAmount = formatEur,
+  } = args;
   if (mode === "trip") {
     if (allocated <= 0)
       return { tone: "zinc", text: "Lisää matkan kuluja nähdäksesi kokonaissumman" };
     if (income <= 0)
-      return { tone: "zinc", text: `Matkan hinta yhteensä ${formatEur(allocated)}` };
+      return { tone: "zinc", text: `Matkan hinta yhteensä ${formatAmount(allocated)}` };
     if (overBudget)
-      return { tone: "amber", text: `${formatEur(-remaining)} yli budjetin` };
+      return { tone: "amber", text: `${formatAmount(-remaining)} yli budjetin` };
     if (remaining < BUDGET_EPSILON_EUR)
       return { tone: "emerald", text: "Täsmälleen budjetissa 🎯" };
-    return { tone: "emerald", text: `${formatEur(remaining)} alle budjetin` };
+    return { tone: "emerald", text: `${formatAmount(remaining)} alle budjetin` };
   }
   if (income <= 0)
     return { tone: "zinc", text: "Lisää kuukausitulosi nähdäksesi, mitä jää jäljelle" };
   if (overBudget)
-    return { tone: "amber", text: `${formatEur(-remaining)} yli budjetin` };
+    return { tone: "amber", text: `${formatAmount(-remaining)} yli budjetin` };
   if (remaining < BUDGET_EPSILON_EUR)
     return { tone: "emerald", text: "Jokainen euro jaettu 🎉" };
   return {
     tone: "emerald",
     text: savingsEnabled
-      ? `${formatEur(remaining)} menee säästöön`
-      : `${formatEur(remaining)} jaettavaa jäljellä`,
+      ? `${formatAmount(remaining)} menee säästöön`
+      : `${formatAmount(remaining)} jaettavaa jäljellä`,
   };
 }
 

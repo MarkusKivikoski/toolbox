@@ -1,7 +1,7 @@
 import type { SpendingSummary } from "@/lib/budgetSpending";
-import { formatEurPrecise } from "@/lib/format";
 import { MIN_VISIBLE_PROGRESS_PCT } from "../constants";
 import { SPENDING_COPY } from "../copy";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 
 type Props = {
   /** The section's name, for the bar's accessible label. */
@@ -11,6 +11,7 @@ type Props = {
 
 /** A thin bar showing how much of a section's amount the log has used. */
 export default function SpendingMeter({ name, summary }: Props) {
+  const { formatEurPrecise } = useMoneyFormat();
   const { spent, left, fraction, isOver } = summary;
   const fillPercent = Math.max(fraction * 100, spent > 0 ? MIN_VISIBLE_PROGRESS_PCT : 0);
 

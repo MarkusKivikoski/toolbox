@@ -11,7 +11,7 @@ type Props = {
 /** Segmented control switching between the salary-budget and trip datasets. */
 export default function ModeSwitch({ mode, onModeChange }: Props) {
   return (
-    <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
+    <div className="grid flex-1 grid-cols-2 gap-1 rounded-xl bg-zinc-100 p-1 dark:bg-zinc-800">
       {MODES.map((tabMode) => (
         <button
           key={tabMode}

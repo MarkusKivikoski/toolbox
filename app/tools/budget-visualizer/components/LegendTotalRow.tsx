@@ -1,5 +1,6 @@
-import { formatEur, formatPercent } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 import { PERCENT_LOCALE } from "../constants";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 
 type Props = {
   label: string;
@@ -20,6 +21,7 @@ export default function LegendTotalRow({
   successMessage,
   isFirst = false,
 }: Props) {
+  const { formatEur } = useMoneyFormat();
   return (
     <li
       className={`flex items-center gap-3 px-2 ${

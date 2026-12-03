@@ -1,8 +1,9 @@
 "use client";
 
 import type { BudgetSlice } from "@/lib/budget";
-import { formatEur, formatPercent } from "@/lib/format";
+import { formatPercent } from "@/lib/format";
 import { PERCENT_LOCALE } from "../constants";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 
 type Props = {
   slices: BudgetSlice[];
@@ -48,6 +49,7 @@ export default function BudgetDoughnut({
   activeId,
   onActiveChange,
 }: Props) {
+  const { formatEur } = useMoneyFormat();
   const drawn = slices.filter((slice) => slice.fraction > 0);
   const active = drawn.find((slice) => slice.id === activeId) ?? null;
 

@@ -1,5 +1,5 @@
 import type { BudgetRow } from "@/lib/budget";
-import { formatEur } from "@/lib/format";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 import RowEditor from "./RowEditor";
 import AddButton from "./AddButton";
 
@@ -27,6 +27,7 @@ export default function IncomeSection({
   onRemove,
   onAdd,
 }: Props) {
+  const { formatEur } = useMoneyFormat();
   return (
     <>
       <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">

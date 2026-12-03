@@ -1,5 +1,6 @@
 import type { TripHeadline, TripSavings } from "@/lib/budget";
-import { formatDuration, formatEur, formatPercent } from "@/lib/format";
+import { formatDuration, formatPercent } from "@/lib/format";
+import { useMoneyFormat } from "../hooks/useMoneyFormat";
 import { dateInMonths } from "../utils";
 import {
   FINNISH_DURATION_UNITS,
@@ -21,6 +22,7 @@ export default function TripSavingsPanel({
   perMonth,
   monthsUntil,
 }: Props) {
+  const { formatEur } = useMoneyFormat();
   return (
     <div className="mt-5 border-t border-zinc-100 pt-4 dark:border-zinc-800">
       <div className="flex items-end justify-between gap-3">

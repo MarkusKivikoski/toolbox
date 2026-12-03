@@ -7,6 +7,7 @@ import {
   carryLeftoverIntoSavings,
   clearPaid,
   copyMonthPlan,
+  rolloverOffer,
   sourceMonthFor,
   type BudgetRow,
   type BudgetState,
@@ -144,7 +145,7 @@ export function useBudgetActions({
   const clearAllPaid = useCallback(() => patchPlan(clearPaid), [patchPlan]);
 
   const startMonth = useCallback(
-    (source: MonthSource) =>
+    (source: MonthSource, shouldCarryLeftover: boolean) =>
       setState((prev) => {
         const sourceKey = sourceMonthFor(Object.keys(prev.months), month);
         const sourcePlan = sourceKey ? prev.months[sourceKey] : null;
@@ -154,10 +155,11 @@ export function useBudgetActions({
             : source === "example"
               ? copyMonthPlan(examplePlan)
               : blankMonthPlan();
-        // Moving on from an earlier month: what it left over joins the savings.
-        const isMovingForward = sourceKey !== null && sourceKey < month;
+        // The savings are shared by every month, so the earlier month's
+        // leftover only joins them when the user asked for it.
+        const offer = shouldCarryLeftover ? rolloverOffer(prev, month) : null;
         const salarySavings =
-          isMovingForward && sourcePlan && source !== "example"
+          offer && sourcePlan
             ? carryLeftoverIntoSavings(prev.salarySavings, sourcePlan)
             : prev.salarySavings;
         return { ...prev, salarySavings, months: { ...prev.months, [month]: plan } };

@@ -1,7 +1,12 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { selectPlan, sourceMonthFor, type BudgetRow } from "@/lib/budget";
+import {
+  rolloverOffer,
+  selectPlan,
+  sourceMonthFor,
+  type BudgetRow,
+} from "@/lib/budget";
 import { COPY, EXAMPLE_MONTH_PLAN } from "./copy";
 import { EMPTY_PLAN } from "./constants";
 import { currentMonthKey, formatMonthLabel } from "./utils";
@@ -11,6 +16,7 @@ import { useBudgetProjections } from "./hooks/useBudgetProjections";
 import { useSectionDragReorder } from "./hooks/useSectionDragReorder";
 import { useResetConfirm } from "./hooks/useResetConfirm";
 import ModeSwitch from "./components/ModeSwitch";
+import PrivacyToggle from "./components/PrivacyToggle";
 import MonthSwitcher from "./components/MonthSwitcher";
 import EmptyMonthPrompt from "./components/EmptyMonthPrompt";
 import IncomeSection from "./components/IncomeSection";
@@ -96,7 +102,10 @@ export default function BudgetVisualizer() {
     <div className="space-y-5">
       {/* Form: mode switch + month + budget/costs + savings */}
       <div className="rounded-2xl border border-zinc-200 bg-white p-5 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-6">
-        <ModeSwitch mode={mode} onModeChange={setMode} />
+        <div className="mb-5 flex items-stretch gap-2">
+          <ModeSwitch mode={mode} onModeChange={setMode} />
+          <PrivacyToggle />
+        </div>
 
         {mode === "salary" && (
           <MonthSwitcher
@@ -108,7 +117,9 @@ export default function BudgetVisualizer() {
 
         {selectedPlan === null ? (
           <EmptyMonthPrompt
+            key={month}
             sourceMonthLabel={sourceMonth ? formatMonthLabel(sourceMonth) : null}
+            rollover={rolloverOffer(state, month)}
             onStart={startMonth}
           />
         ) : (

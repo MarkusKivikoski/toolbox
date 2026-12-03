@@ -5,6 +5,7 @@ import type {
 } from "react";
 import type { BudgetRow } from "@/lib/budget";
 import { capitalizeFirst } from "@/lib/utils";
+import AmountInput from "./AmountInput";
 
 type Props = {
   row: BudgetRow;
@@ -102,18 +103,11 @@ function RowEditor({
           className="w-full min-w-0 bg-transparent py-2.5 text-base font-medium outline-none placeholder:text-zinc-300 dark:placeholder:text-zinc-600 sm:text-sm"
         />
       </div>
-      <div className="flex items-center rounded-xl border border-zinc-300 bg-white px-2.5 focus-within:border-emerald-500 focus-within:ring-2 focus-within:ring-emerald-500/20 dark:border-zinc-700 dark:bg-zinc-950">
-        <span className="text-sm font-semibold text-zinc-400">€</span>
-        <input
-          type="text"
-          inputMode="decimal"
-          value={row.amount}
-          onChange={(e) => onAmount(e.target.value)}
-          placeholder="0"
-          aria-label={`${ariaPrefix}: summa`}
-          className="w-full min-w-0 bg-transparent py-2.5 pl-1 text-base font-semibold tabular-nums outline-none placeholder:text-zinc-300 dark:placeholder:text-zinc-600 sm:text-sm"
-        />
-      </div>
+      <AmountInput
+        value={row.amount}
+        onChange={onAmount}
+        ariaLabel={`${ariaPrefix}: summa`}
+      />
       <button
         type="button"
         onClick={onRemove}
