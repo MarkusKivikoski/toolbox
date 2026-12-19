@@ -7,7 +7,7 @@ import {
   type MatchFormat,
   type OutRule,
 } from "@/lib/darts";
-import type { SetupConfig, SetupDefaults } from "./DartsTracker";
+import type { GameConfig, MatchSettings } from "@/lib/dartsGame";
 import PlayerRoster from "./PlayerRoster";
 
 const OUT_RULES: OutRule[] = ["double", "single", "master"];
@@ -88,10 +88,10 @@ export default function GameSetup({
   onStart,
 }: {
   roster: string[];
-  defaults: SetupDefaults;
+  defaults: MatchSettings;
   onAddPlayer: (name: string) => void;
   onRemovePlayer: (name: string) => void;
-  onStart: (cfg: SetupConfig) => void;
+  onStart: (config: GameConfig) => void;
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   const [startScore, setStartScore] = useState(defaults.startScore);

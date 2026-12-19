@@ -12,6 +12,8 @@
 // The invariant everything here upholds: a plus-one always has a guest row
 // directly above it — never nothing, never a heading.
 
+import { asRecord, asString } from "@/lib/utils";
+
 /** One person on the list. */
 export type Guest = {
   kind: "guest";
@@ -308,14 +310,6 @@ export function removeRow(rows: ListRow[], id: string): ListRow[] | null {
   }
   return next;
 }
-
-const asRecord = (value: unknown): Record<string, unknown> | null =>
-  typeof value === "object" && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : null;
-
-const asString = (value: unknown, fallback: string): string =>
-  typeof value === "string" ? value : fallback;
 
 const asBoolean = (value: unknown): boolean => value === true;
 
